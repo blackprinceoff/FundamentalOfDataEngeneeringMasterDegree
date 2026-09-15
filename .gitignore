@@ -1,0 +1,20 @@
+.env
+*.log
+.DS_Store
+
+__pycache__/
+*.pyc
+.venv/
+venv/
+.idea/
+.vscode/
+
+# Згенеровані дані (проста БД, сенсори, лог-файли) — не комітити
+data/lab0/
+data/lab3/
+data/lab4/
+data/*/generated/
+
+# Parquet-файли (відтворюються скриптами лаби 1)
+data/lab1/*.parquet
+data/lab1/parquet/
