@@ -18,3 +18,4 @@ data/*/generated/
 # Parquet-файли (відтворюються скриптами лаби 1)
 data/lab1/*.parquet
 data/lab1/parquet/
+lab1/parquet/
