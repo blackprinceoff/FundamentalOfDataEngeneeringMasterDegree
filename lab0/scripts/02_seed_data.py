@@ -3,8 +3,12 @@
 import os
 import random
 from datetime import date, timedelta
+from pathlib import Path
 
 import psycopg2
+
+ROOT = Path(__file__).resolve().parents[2]
+ENV = ROOT / ".env"
 
 NAMES = ["Мирослав Москва", "Оксана Коваль", "Іван Мельник", "Соломія Шевчук",
          "Андрій Бондаренко", "Наталія Гончарук", "Тарас Кравчук", "Юлія Поліщук",
@@ -26,13 +30,25 @@ PRODUCTS = [
 ]
 
 
+def load_env() -> dict:
+    env = {}
+    if ENV.exists():
+        for line in ENV.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                key, _, value = line.partition("=")
+                env[key.strip()] = value.strip()
+    return env
+
+
 def main():
+    env = load_env()
     conn = psycopg2.connect(
         host="localhost",
         port=5432,
-        dbname=os.getenv("POSTGRES_DB", "de_course"),
-        user=os.getenv("POSTGRES_USER", "postgres"),
-        password=os.getenv("POSTGRES_PASSWORD", "postgres"),
+        dbname=os.getenv("POSTGRES_DB") or env.get("POSTGRES_DB", "de_course"),
+        user=os.getenv("POSTGRES_USER") or env.get("POSTGRES_USER", "postgres"),
+        password=os.getenv("POSTGRES_PASSWORD") or env.get("POSTGRES_PASSWORD", "postgres"),
     )
     cur = conn.cursor()
 

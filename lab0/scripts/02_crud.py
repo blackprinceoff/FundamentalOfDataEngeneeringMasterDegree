@@ -6,23 +6,52 @@ CREATE / READ / UPDATE / DELETE.
 import os
 
 import psycopg2
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+ENV = ROOT / ".env"
+TEST_EMAIL = "test.user@example.com"
+
+
+def load_env() -> dict:
+    env = {}
+    if ENV.exists():
+        for line in ENV.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                key, _, value = line.partition("=")
+                env[key.strip()] = value.strip()
+    return env
 
 
 def get_conn():
+    env = load_env()
     return psycopg2.connect(
         host="localhost",
         port=5432,
-        dbname=os.getenv("POSTGRES_DB", "de_course"),
-        user=os.getenv("POSTGRES_USER", "postgres"),
-        password=os.getenv("POSTGRES_PASSWORD", "postgres"),
+        dbname=os.getenv("POSTGRES_DB") or env.get("POSTGRES_DB", "de_course"),
+        user=os.getenv("POSTGRES_USER") or env.get("POSTGRES_USER", "postgres"),
+        password=os.getenv("POSTGRES_PASSWORD") or env.get("POSTGRES_PASSWORD", "postgres"),
     )
+
+
+def cleanup_test_user(conn):
+    """Прибирає тестового користувача, якщо попередній прогін обірвався."""
+    cur = conn.cursor()
+    cur.execute(
+        "DELETE FROM orders WHERE customer_id IN "
+        "(SELECT customer_id FROM customers WHERE email = %s)",
+        (TEST_EMAIL,),
+    )
+    cur.execute("DELETE FROM customers WHERE email = %s", (TEST_EMAIL,))
+    conn.commit()
 
 
 def create_example(conn):
     cur = conn.cursor()
     cur.execute(
         "INSERT INTO customers (name, email, city) VALUES (%s, %s, %s) RETURNING customer_id",
-        ("Тестовий Користувач", "test.user@example.com", "Львів"),
+        ("Тестовий Користувач", TEST_EMAIL, "Львів"),
     )
     new_id = cur.fetchone()[0]
     conn.commit()
@@ -75,6 +104,7 @@ def delete_example(conn, customer_id):
 
 def main():
     conn = get_conn()
+    cleanup_test_user(conn)
     read_example(conn, 2)
     new_id = create_example(conn)
     read_example(conn, new_id)

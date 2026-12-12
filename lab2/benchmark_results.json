@@ -1,0 +1,50 @@
+{
+  "query": "ОІД лаба 2, крок 3",
+  "runs": 5,
+  "results": [
+    {
+      "query": "Q1",
+      "star": {
+        "median_ms": 7.477,
+        "cost": 632.74
+      },
+      "snowflake": {
+        "median_ms": 9.939,
+        "cost": 815.91
+      }
+    },
+    {
+      "query": "Q2",
+      "star": {
+        "median_ms": 24.33,
+        "cost": 2211.67
+      },
+      "snowflake": {
+        "median_ms": 23.254,
+        "cost": 2211.67
+      }
+    },
+    {
+      "query": "Q3",
+      "star": {
+        "median_ms": 23.139,
+        "cost": 2783.41
+      },
+      "snowflake": {
+        "median_ms": 23.3,
+        "cost": 2783.41
+      }
+    },
+    {
+      "query": "Q4",
+      "star": {
+        "median_ms": 11.11,
+        "cost": 802.8
+      },
+      "snowflake": {
+        "median_ms": 14.192,
+        "cost": 2665.98
+      }
+    }
+  ]
+}
